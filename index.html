@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoScreener Pro - Free EMA & ATR Scanner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-blue: #3b82f6;
+            --border-color: #334155;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Header Styles */
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-blue), #8b5cf6);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-blue), #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo span {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-left: 0.5rem;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.6rem 1rem 0.6rem 2.5rem;
+            color: var(--text-primary);
+            width: 200px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .search-box::before {
+            content: '🔍';
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.8rem;
+        }
+
+        .timeframe-selector {
+            display: flex;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .timeframe-btn {
+            background: transparent;
+            border: none;
+            padding: 0.5rem 1rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .timeframe-btn:hover {
+            background: var(--bg-secondary);
+        }
+
+        .timeframe-btn.active {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .refresh-btn {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .refresh-btn:hover {
+            background: var(--bg-secondary);
+            border-color: var(--accent-blue);
+        }
+
+        .refresh-btn.loading svg {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.75rem 2rem;
+        }
+
+        .stats-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .stat-value.green { color: var(--accent-green); }
+        .stat-value.red { color: var(--accent-red); }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem;
+        }
+
+        /* Table Container */
+        .table-container {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .table-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .column-toggle {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .toggle-btn {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.4rem 0.75rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+        }
+
+        .toggle-btn:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .toggle-btn.active {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: white;
+        }
+
+        /* Table Styles */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            background: var(--bg-tertiary);
+            padding: 0.875rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .data-table th:hover {
+            background: #475569;
+        }
+
+        .data-table th.sorted {
+            color: var(--accent-blue);
+        }
+
+        .data-table th .sort-icon {
+            margin-left: 0.25rem;
+            opacity: 0.5;
+        }
+
+        .data-table th.sorted .sort-icon {
+            opacity: 1;
+        }
+
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .data-table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .data-table tbody tr:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .coin-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .coin-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+        }
+
+        .coin-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .coin-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .coin-symbol {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .price-cell {
+            font-family: 'SF Mono', 'Consolas', monospace;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .change-cell {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .change-cell.positive {
+            color: var(--accent-green);
+        }
+
+        .change-cell.negative {
+            color: var(--accent-red);
+        }
+
+        .ema-cell {
+            display: flex;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+        }
+
+        .ema-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            height: 24px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: help;
+            position: relative;
+            transition: transform 0.2s ease;
+        }
+
+        .ema-badge:hover {
+            transform: scale(1.1);
+        }
+
+        .ema-badge.above {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+        }
+
+        .ema-badge.below {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--accent-red);
+            border: 1px solid var(--accent-red);
+        }
+
+        .ema-badge .tooltip {
+            visibility: hidden;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            z-index: 10;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            margin-bottom: 4px;
+        }
+
+        .ema-badge:hover .tooltip {
+            visibility: visible;
+        }
+
+        .atr-cell {
+            font-family: 'SF Mono', 'Consolas', monospace;
+            font-size: 0.9rem;
+        }
+
+        .atr-percent {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Loading State */
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 2rem;
+            gap: 1rem;
+        }
+
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-text {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .loading-progress {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Error State */
+        .error-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 2rem;
+            gap: 1rem;
+            text-align: center;
+        }
+
+        .error-icon {
+            font-size: 3rem;
+        }
+
+        .error-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .error-message {
+            color: var(--text-secondary);
+            max-width: 400px;
+        }
+
+        .retry-btn {
+            background: var(--accent-blue);
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .retry-btn:hover {
+            background: #2563eb;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .data-table {
+                display: block;
+                overflow-x: auto;
+            }
+
+            .data-table th,
+            .data-table td {
+                min-width: 120px;
+            }
+
+            .coin-cell {
+                min-width: 140px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .search-box input {
+                width: 100%;
+            }
+
+            .stats-bar {
+                padding: 0.75rem 1rem;
+            }
+
+            .stats-content {
+                gap: 1rem;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .table-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .column-toggle {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+        }
+
+        /* Price flash animations */
+        @keyframes flashGreen {
+            0% { background: rgba(16, 185, 129, 0.3); }
+            100% { background: transparent; }
+        }
+
+        @keyframes flashRed {
+            0% { background: rgba(239, 68, 68, 0.3); }
+            100% { background: transparent; }
+        }
+
+        .flash-green {
+            animation: flashGreen 0.5s ease-out;
+        }
+
+        .flash-red {
+            animation: flashRed 0.5s ease-out;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: 2rem;
+        }
+
+        .footer a {
+            color: var(--accent-blue);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Mobile Card View */
+        .mobile-cards {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .data-table {
+                display: none;
+            }
+
+            .mobile-cards {
+                display: block;
+            }
+
+            .coin-card {
+                background: var(--bg-tertiary);
+                border-radius: 10px;
+                padding: 1rem;
+                margin-bottom: 1rem;
+            }
+
+            .coin-card-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                margin-bottom: 0.75rem;
+            }
+
+            .coin-card-price {
+                font-size: 1.1rem;
+                font-weight: 600;
+                font-family: 'SF Mono', 'Consolas', monospace;
+            }
+
+            .coin-card-change {
+                font-weight: 500;
+                font-size: 0.9rem;
+            }
+
+            .coin-card-indicators {
+                display: flex;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .indicator-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                font-size: 0.85rem;
+            }
+
+            .indicator-label {
+                color: var(--text-secondary);
+            }
+
+            .indicator-value {
+                font-family: 'SF Mono', 'Consolas', monospace;
+            }
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            gap: 1.5rem;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        .legend-color.green {
+            background: var(--accent-green);
+        }
+
+        .legend-color.red {
+            background: var(--accent-red);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">📊</div>
+                <div>
+                    <h1>CryptoScreener</h1>
+                    <span>Free EMA & ATR Scanner</span>
+                </div>
+            </div>
+            <div class="header-controls">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search coins...">
+                </div>
+                <div class="timeframe-selector">
+                    <button class="timeframe-btn" datatf="1h">1H</button>
+                    <button class="timeframe-btn" datatf="4h">4H</button>
+                    <button class="timeframe-btn active" datatf="1d">1D</button>
+                </div>
+                <button class="refresh-btn" id="refreshBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M23 4v6h-6M1 20v-6h6"/>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                    Refresh
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="stats-bar">
+        <div class="stats-content">
+            <div class="stat-item">
+                <span class="stat-label">Coins Loaded:</span>
+                <span class="stat-value" id="coinsLoaded">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Bullish (Above EMA 200):</span>
+                <span class="stat-value green" id="bullishCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Bearish (Below EMA 200):</span>
+                <span class="stat-value red" id="bearishCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Last Updated:</span>
+                <span class="stat-value" id="lastUpdated">--</span>
+            </div>
+        </div>
+    </div>
+
+    <main class="main-content">
+        <div class="table-container">
+            <div class="table-header">
+                <div>
+                    <div class="table-title">Top 100 Cryptocurrencies</div>
+                    <div class="table-subtitle">Live EMA & ATR Analysis</div>
+                </div>
+                <div class="column-toggle">
+                    <button class="toggle-btn active" data-col="ema9">EMA 9</button>
+                    <button class="toggle-btn active" data-col="ema21">EMA 21</button>
+                    <button class="toggle-btn active" data-col="ema50">EMA 50</button>
+                    <button class="toggle-btn active" data-col="ema200">EMA 200</button>
+                    <button class="toggle-btn active" data-col="atr">ATR</button>
+                </div>
+            </div>
+
+            <table class="data-table" id="cryptoTable">
+                <thead>
+                    <tr>
+                        <th data-sort="name">Coin</th>
+                        <th data-sort="price">Price <span class="sort-icon">↕</span></th>
+                        <th data-sort="change">24h % <span class="sort-icon">↕</span></th>
+                        <th data-sort="ema9">EMA 9 <span class="sort-icon">↕</span></th>
+                        <th data-sort="ema21">EMA 21 <span class="sort-icon">↕</span></th>
+                        <th data-sort="ema50">EMA 50 <span class="sort-icon">↕</span></th>
+                        <th data-sort="ema200">EMA 200 <span class="sort-icon">↕</span></th>
+                        <th data-sort="atr">ATR (14) <span class="sort-icon">↕</span></th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Data will be populated here -->
+                </tbody>
+            </table>
+
+            <div class="mobile-cards" id="mobileCards">
+                <!-- Mobile cards will be populated here -->
+            </div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color green"></div>
+                    <span>Price above EMA (Bullish)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color red"></div>
+                    <span>Price below EMA (Bearish)</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>Data provided by Binance (with CoinGecko fallback) - Completely Free</p>
+        <p style="margin-top: 0.5rem;">EMAs: 9, 21, 50, 200 | ATR Period: 14 | Uses OHLCV data when available</p>
+        <p style="margin-top: 0.5rem; font-size: 0.75rem; color: #64748b;">
+            Note: For best results, serve this file via a web server to avoid CORS restrictions.
+        </p>
+    </footer>
+
+    <script>
+        // CryptoScreener Application
+        class CryptoScreener {
+            constructor() {
+                this.coins = [];
+                this.coinData = new Map();
+                this.timeframe = '1d';
+                this.sortColumn = 'market_cap';
+                this.sortDirection = 'desc';
+                this.visibleColumns = {
+                    ema9: true,
+                    ema21: true,
+                    ema50: true,
+                    ema200: true,
+                    atr: true
+                };
+                this.previousPrices = new Map();
+
+                this.init();
+            }
+
+            async init() {
+                this.setupEventListeners();
+                await this.loadTopCoins();
+                await this.loadAllData();
+            }
+
+            setupEventListeners() {
+                // Search
+                document.getElementById('searchInput').addEventListener('input', (e) => {
+                    this.filterCoins(e.target.value);
+                });
+
+                // Timeframe selector
+                document.querySelectorAll('.timeframe-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.timeframe-btn').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.timeframe = e.target.dataset.tf;
+                        this.loadAllData();
+                    });
+                });
+
+                // Refresh button
+                document.getElementById('refreshBtn').addEventListener('click', () => {
+                    this.refreshData();
+                });
+
+                // Column toggles
+                document.querySelectorAll('.toggle-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.target.classList.toggle('active');
+                        const col = e.target.dataset.col;
+                        this.visibleColumns[col] = e.target.classList.contains('active');
+                        this.renderTable();
+                    });
+                });
+
+                // Sortable headers
+                document.querySelectorAll('.data-table th[data-sort]').forEach(th => {
+                    th.addEventListener('click', () => {
+                        const column = th.dataset.sort;
+                        if (this.sortColumn === column) {
+                            this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+                        } else {
+                            this.sortColumn = column;
+                            this.sortDirection = 'desc';
+                        }
+                        this.renderTable();
+                        this.updateSortIndicators();
+                    });
+                });
+            }
+
+            updateSortIndicators() {
+                document.querySelectorAll('.data-table th').forEach(th => {
+                    th.classList.remove('sorted');
+                    if (th.dataset.sort === this.sortColumn) {
+                        th.classList.add('sorted');
+                        th.querySelector('.sort-icon').textContent = this.sortDirection === 'asc' ? '↑' : '↓';
+                    } else {
+                        th.querySelector('.sort-icon').textContent = '↕';
+                    }
+                });
+            }
+
+            async loadTopCoins() {
+                this.showLoading();
+                try {
+                    const response = await fetch(
+                        'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=false'
+                    );
+                    if (!response.ok) throw new Error('Failed to fetch coins');
+                    this.coins = await response.json();
+                } catch (error) {
+                    console.error('Error loading coins:', error);
+                    this.showError('Failed to load cryptocurrency data. Please try again.');
+                }
+            }
+
+            async loadAllData() {
+                const refreshBtn = document.getElementById('refreshBtn');
+                refreshBtn.classList.add('loading');
+                refreshBtn.disabled = true;
+
+                try {
+                    // Use chunked queue system with rate limiting
+                    // CoinGecko free API has rate limits, so we need to be careful
+                    await this.processCoinsWithQueue();
+
+                    this.renderTable();
+                    this.updateStats();
+                    this.hideLoading();
+                } catch (error) {
+                    console.error('Error loading data:', error);
+                    this.showError('Failed to calculate indicators. Please try again.');
+                }
+
+                refreshBtn.classList.remove('loading');
+                refreshBtn.disabled = false;
+                document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+            }
+
+            async processCoinsWithQueue() {
+                // Configuration for rate limiting
+                const config = {
+                    coinsPerBatch: 3,          // Small batches to respect rate limits
+                    delayBetweenBatches: 1500, // 1.5 seconds between batches
+                    maxRetries: 3,             // Number of retry attempts for failed requests
+                    baseDelay: 1000,           // Base delay for exponential backoff
+                    maxDelay: 10000            // Maximum delay cap
+                };
+
+                let processedCount = 0;
+                const totalCoins = this.coins.length;
+                const failedCoins = [];
+
+                // Process coins in batches with delays
+                for (let i = 0; i < totalCoins; i += config.coinsPerBatch) {
+                    const batch = this.coins.slice(i, i + config.coinsPerBatch);
+                    
+                    // Process each batch with proper error handling
+                    await this.processBatch(batch, config, failedCoins);
+                    
+                    processedCount += batch.length;
+                    this.updateLoadingProgress(Math.min(processedCount, totalCoins));
+                    
+                    // Add delay between batches to respect rate limits
+                    if (i + config.coinsPerBatch < totalCoins) {
+                        await this.delay(config.delayBetweenBatches);
+                    }
+                }
+
+                // Retry failed coins after all batches are processed
+                if (failedCoins.length > 0) {
+                    await this.retryFailedCoins(failedCoins, config);
+                }
+            }
+
+            async processBatch(batch, config, failedCoins) {
+                const promises = batch.map(async (coin) => {
+                    try {
+                        await this.calculateIndicatorsWithRetry(coin, config.maxRetries, config);
+                    } catch (error) {
+                        console.error(`Failed to process ${coin.id} after all retries:`, error);
+                        failedCoins.push(coin);
+                    }
+                });
+
+                await Promise.all(promises);
+            }
+
+            async calculateIndicatorsWithRetry(coin, maxRetries, config) {
+                let lastError = null;
+
+                for (let attempt = 0; attempt < maxRetries; attempt++) {
+                    try {
+                        await this.calculateIndicators(coin);
+                        return; // Success, exit the retry loop
+                    } catch (error) {
+                        lastError = error;
+                        console.warn(`Attempt ${attempt + 1}/${maxRetries} failed for ${coin.id}:`, error.message);
+
+                        // Check if it's a rate limit error (429) or network error
+                        if (this.isRetryableError(error)) {
+                            // Exponential backoff with jitter
+                            const delay = Math.min(
+                                config.baseDelay * Math.pow(2, attempt) + Math.random() * 500,
+                                config.maxDelay
+                            );
+                            await this.delay(delay);
+                        } else {
+                            // Non-retryable error, fail immediately
+                            throw error;
+                        }
+                    }
+                }
+
+                // All retries exhausted
+                throw lastError;
+            }
+
+            isRetryableError(error) {
+                // Check for rate limiting and network errors
+                const retryableMessages = [
+                    '429',
+                    'rate',
+                    'limit',
+                    'too many',
+                    'network',
+                    'fetch',
+                    'cors',
+                    'Failed to fetch',
+                    'NetworkError',
+                    'Failed to execute'
+                ];
+
+                const errorMessage = error.message.toLowerCase();
+                return retryableMessages.some(msg => errorMessage.includes(msg.toLowerCase()));
+            }
+
+            async retryFailedCoins(failedCoins, config) {
+                console.log(`Retrying ${failedCoins.length} failed coins...`);
+                
+                for (const coin of failedCoins) {
+                    try {
+                        await this.calculateIndicatorsWithRetry(coin, config.maxRetries, config);
+                    } catch (error) {
+                        console.error(`Final failure for ${coin.id}:`, error);
+                        // Store minimal data to avoid completely empty entries
+                        this.coinData.set(coin.id, {
+                            coin,
+                            currentPrice: coin.current_price,
+                            change24h: coin.price_change_percentage_24h,
+                            ema9: null,
+                            ema21: null,
+                            ema50: null,
+                            ema200: null,
+                            atr: null,
+                            atrPercent: null
+                        });
+                    }
+
+                    // Add longer delay between retries to avoid triggering rate limits again
+                    await this.delay(2000);
+                }
+            }
+
+            async calculateIndicators(coin) {
+                // Try Binance first for better OHLCV data (more accurate ATR calculations)
+                const binanceData = await this.fetchFromBinance(coin);
+                
+                if (binanceData) {
+                    // Successfully got data from Binance - use OHLCV data
+                    const { closes, highs, lows, currentPrice } = binanceData;
+                    
+                    // Calculate EMAs
+                    const ema9 = this.calculateEMA(closes, 9);
+                    const ema21 = this.calculateEMA(closes, 21);
+                    const ema50 = this.calculateEMA(closes, 50);
+                    const ema200 = closes.length >= 200 ? this.calculateEMA(closes, 200) : null;
+                    
+                    // Calculate ATR using true range (high, low, previous close) - more accurate
+                    const atr = this.calculateATR(highs, lows, closes, 14);
+                    
+                    this.coinData.set(coin.id, {
+                        coin,
+                        currentPrice,
+                        change24h: coin.price_change_percentage_24h,
+                        ema9: ema9[ema9.length - 1],
+                        ema21: ema21[ema21.length - 1],
+                        ema50: ema50[ema50.length - 1],
+                        ema200: ema200 ? ema200[ema200.length - 1] : null,
+                        atr: atr[atr.length - 1],
+                        atrPercent: (atr[atr.length - 1] / currentPrice) * 100
+                    });
+                } else {
+                    // Fall back to CoinGecko for price-only data
+                    await this.fetchFromCoinGecko(coin);
+                }
+            }
+            
+            async fetchFromBinance(coin) {
+                // Map CoinGecko symbols to Binance symbols
+                const symbolMap = {
+                    'bitcoin': 'BTC', 'ethereum': 'ETH', 'tether': 'USDT',
+                    'binance-coin': 'BNB', 'solana': 'SOL', 'xrp': 'XRP',
+                    'usd-coin': 'USDC', 'cardano': 'ADA', 'avalanche-2': 'AVAX',
+                    'dogecoin': 'DOGE', 'tron': 'TRX', 'chainlink': 'LINK',
+                    'polkadot': 'DOT', 'polygon': 'MATIC', 'toncoin': 'TON',
+                    'shiba-inu': 'SHIB', 'litecoin': 'LTC', 'dai': 'DAI',
+                    'bitcoin-cash': 'BCH', 'cosmos': 'ATOM', 'uniswap': 'UNI',
+                    'stellar': 'XLM', 'okb': 'OKB', 'ethereum-classic': 'ETC',
+                    'internet-computer': 'ICP', 'hedera': 'HBAR', 'filecoin': 'FIL',
+                    'lido-dao': 'LDO', 'aptos': 'APT', 'cronos': 'CRO',
+                    'near-protocol': 'NEAR', 'vechain': 'VET', 'quant': 'QNT',
+                    'maker': 'MKR', 'arbitrum': 'ARB', 'optimism': 'OP',
+                    'aave': 'AAVE', 'the-graph': 'GRT', 'algorand': 'ALGO',
+                    'fantom': 'FTM', 'stacks': 'STX', 'eos': 'EOS',
+                    'sandbox': 'SAND', 'decentraland': 'MANA', 'tezos': 'XTZ',
+                    'theta-network': 'THETA', 'axel': 'AXL', 'flow': 'FLOW',
+                    'multiversx': 'EGLD', 'immutable': 'IMX', 'render': 'RNDR',
+                    'celestia': 'TIA', 'sei': 'SEI', 'injective': 'INJ',
+                    'pendle': 'PENDLE', 'bonk': 'BONK', 'jupiter': 'JUP',
+                    'wormhole': 'W', 'fetch-ai': 'FET', 'ocean-protocol': 'OCEAN',
+                    'singularitynet': 'AGIX', 'akash-network': 'AKT', 'livepeer': 'LPT'
+                };
+
+                const binanceSymbol = symbolMap[coin.id.toLowerCase()] || 
+                                     symbolMap[coin.symbol.toLowerCase()] || 
+                                     coin.symbol.toUpperCase();
+
+                // Determine interval based on timeframe
+                const intervalMap = {
+                    '1h': '1h',
+                    '4h': '4h',
+                    '1d': '1d'
+                };
+                const interval = intervalMap[this.timeframe] || '1d';
+                const limit = 250;
+
+                const apiUrl = `https://api.binance.com/api/v3/klines?symbol=${binanceSymbol}USDT&interval=${interval}&limit=${limit}`;
+                
+                // CORS proxy list
+                const proxyUrls = [
+                    'https://api.allorigins.win/raw?url=',
+                    'https://thingproxy.freeboard.io/fetch/',
+                    'https://api.codetabs.com/v1/proxy?quest='
+                ];
+                
+                let response;
+                let success = false;
+                
+                for (const proxyUrl of proxyUrls) {
+                    try {
+                        const fullUrl = proxyUrl + encodeURIComponent(apiUrl);
+                        const resp = await fetch(fullUrl);
+                        const text = await resp.text();
+                        
+                        // Check if it's a valid JSON response
+                        if (text.startsWith('<') || text.startsWith('<!') || text.toLowerCase().includes('error')) {
+                            continue;
+                        }
+                        
+                        try {
+                            response = JSON.parse(text);
+                            if (Array.isArray(response) && response.length > 0 && Array.isArray(response[0])) {
+                                success = true;
+                                break;
+                            }
+                        } catch (e) {
+                            continue;
+                        }
+                    } catch (e) {
+                        continue;
+                    }
+                }
+                
+                if (!success) {
+                    return null;
+                }
+
+                const klines = response;
+                const closes = klines.map(k => parseFloat(k[4]));
+                const highs = klines.map(k => parseFloat(k[2]));
+                const lows = klines.map(k => parseFloat(k[3]));
+                
+                return {
+                    closes,
+                    highs,
+                    lows,
+                    currentPrice: coin.current_price
+                };
+            }
+            
+            async fetchFromCoinGecko(coin) {
+                try {
+                    const days = this.timeframe === '1h' ? 15 : this.timeframe === '4h' ? 60 : 365;
+                    const response = await fetch(
+                        `https://api.coingecko.com/api/v3/coins/${coin.id}/market_chart?vs_currency=usd&days=${days}&interval=daily`
+                    );
+
+                    if (!response.ok) {
+                        throw new Error('CoinGecko API error');
+                    }
+
+                    const data = await response.json();
+                    const prices = data.prices;
+
+                    if (!prices || prices.length < 50) {
+                        this.coinData.set(coin.id, {
+                            coin,
+                            currentPrice: coin.current_price,
+                            change24h: coin.price_change_percentage_24h,
+                            ema9: null,
+                            ema21: null,
+                            ema50: null,
+                            ema200: null,
+                            atr: null,
+                            atrPercent: null
+                        });
+                        return;
+                    }
+
+                    const closes = prices.map(p => p[1]);
+                    
+                    // Calculate EMAs
+                    const ema9 = this.calculateEMA(closes, 9);
+                    const ema21 = this.calculateEMA(closes, 21);
+                    const ema50 = this.calculateEMA(closes, 50);
+                    const ema200 = closes.length >= 200 ? this.calculateEMA(closes, 200) : null;
+                    
+                    // Calculate ATR using price movements (less accurate without high/low)
+                    const atr = this.calculateATRFromPrices(closes, 14);
+                    
+                    const currentPrice = coin.current_price;
+
+                    this.coinData.set(coin.id, {
+                        coin,
+                        currentPrice,
+                        change24h: coin.price_change_percentage_24h,
+                        ema9: ema9[ema9.length - 1],
+                        ema21: ema21[ema21.length - 1],
+                        ema50: ema50[ema50.length - 1],
+                        ema200: ema200 ? ema200[ema200.length - 1] : null,
+                        atr: atr[atr.length - 1],
+                        atrPercent: (atr[atr.length - 1] / currentPrice) * 100
+                    });
+                } catch (error) {
+                    // Store minimal data when both APIs fail
+                    this.coinData.set(coin.id, {
+                        coin,
+                        currentPrice: coin.current_price,
+                        change24h: coin.price_change_percentage_24h,
+                        ema9: null,
+                        ema21: null,
+                        ema50: null,
+                        ema200: null,
+                        atr: null,
+                        atrPercent: null
+                    });
+                }
+            }
+
+            // ATR calculation based on price movements (since CoinGecko provides only prices)
+            calculateATRFromPrices(prices, period) {
+                const changes = [];
+                for (let i = 1; i < prices.length; i++) {
+                    changes.push(Math.abs(prices[i] - prices[i - 1]));
+                }
+
+                const atr = [changes[0] || 0];
+                for (let i = 1; i < changes.length; i++) {
+                    atr.push((atr[i - 1] * (period - 1) + changes[i]) / period);
+                }
+
+                return atr;
+            }
+
+            calculateEMA(values, period) {
+                const k = 2 / (period + 1);
+                let ema = [values[0]];
+
+                for (let i = 1; i < values.length; i++) {
+                    ema.push(values[i] * k + ema[i - 1] * (1 - k));
+                }
+
+                return ema;
+            }
+
+            calculateATR(highs, lows, closes, period) {
+                const tr = [];
+                for (let i = 0; i < highs.length; i++) {
+                    if (i === 0) {
+                        tr.push(highs[i] - lows[i]);
+                    } else {
+                        const prevClose = closes[i - 1];
+                        const tr1 = highs[i] - lows[i];
+                        const tr2 = Math.abs(highs[i] - prevClose);
+                        const tr3 = Math.abs(lows[i] - prevClose);
+                        tr.push(Math.max(tr1, tr2, tr3));
+                    }
+                }
+
+                const atr = [tr[0]];
+                for (let i = 1; i < tr.length; i++) {
+                    atr.push((atr[i - 1] * (period - 1) + tr[i]) / period);
+                }
+
+                return atr;
+            }
+
+            showLoading() {
+                document.getElementById('tableBody').innerHTML = `
+                    <tr>
+                        <td colspan="8">
+                            <div class="loading-container">
+                                <div class="loading-spinner"></div>
+                                <div class="loading-text">Loading cryptocurrency data...</div>
+                                <div class="loading-progress" id="loadingProgress">Fetching from Binance (with CoinGecko fallback)...</div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            updateLoadingProgress(loaded) {
+                const progress = document.getElementById('loadingProgress');
+                if (progress) {
+                    progress.textContent = `Loaded ${loaded} of ${this.coins.length} coins...`;
+                }
+            }
+
+            hideLoading() {
+                // Loading will be replaced by table
+            }
+
+            showError(message) {
+                document.getElementById('tableBody').innerHTML = `
+                    <tr>
+                        <td colspan="8">
+                            <div class="error-container">
+                                <div class="error-icon">⚠️</div>
+                                <div class="error-title">Error Loading Data</div>
+                                <div class="error-message">${message}</div>
+                                <button class="retry-btn" onclick="screener.loadAllData()">Try Again</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            filterCoins(searchTerm) {
+                const term = searchTerm.toLowerCase();
+                document.querySelectorAll('#tableBody tr, .coin-card').forEach(row => {
+                    const name = row.querySelector('.coin-name')?.textContent.toLowerCase() || '';
+                    const symbol = row.querySelector('.coin-symbol')?.textContent.toLowerCase() || '';
+                    if (name.includes(term) || symbol.includes(term)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            }
+
+            sortData(data) {
+                return data.sort((a, b) => {
+                    let aVal, bVal;
+
+                    switch (this.sortColumn) {
+                        case 'name':
+                            aVal = a.coin.name.toLowerCase();
+                            bVal = b.coin.name.toLowerCase();
+                            break;
+                        case 'price':
+                            aVal = a.currentPrice;
+                            bVal = b.currentPrice;
+                            break;
+                        case 'change':
+                            aVal = a.change24h || 0;
+                            bVal = b.change24h || 0;
+                            break;
+                        case 'ema9':
+                            aVal = a.ema9 || 0;
+                            bVal = b.ema9 || 0;
+                            break;
+                        case 'ema21':
+                            aVal = a.ema21 || 0;
+                            bVal = b.ema21 || 0;
+                            break;
+                        case 'ema50':
+                            aVal = a.ema50 || 0;
+                            bVal = b.ema50 || 0;
+                            break;
+                        case 'ema200':
+                            aVal = a.ema200 || 0;
+                            bVal = b.ema200 || 0;
+                            break;
+                        case 'atr':
+                            aVal = a.atrPercent || 0;
+                            bVal = b.atrPercent || 0;
+                            break;
+                        default:
+                            aVal = a.coin.market_cap;
+                            bVal = b.coin.market_cap;
+                    }
+
+                    if (typeof aVal === 'string') {
+                        return this.sortDirection === 'asc'
+                            ? aVal.localeCompare(bVal)
+                            : bVal.localeCompare(aVal);
+                    }
+
+                    return this.sortDirection === 'asc' ? aVal - bVal : bVal - aVal;
+                });
+            }
+
+            renderTable() {
+                const sortedData = this.sortData(Array.from(this.coinData.values()));
+                const flashClass = (coinId, price) => {
+                    const prevPrice = this.previousPrices.get(coinId);
+                    if (prevPrice && prevPrice !== price) {
+                        this.previousPrices.set(coinId, price);
+                        return price > prevPrice ? 'flash-green' : 'flash-red';
+                    }
+                    this.previousPrices.set(coinId, price);
+                    return '';
+                };
+
+                const rows = sortedData.map(data => {
+                    const { coin, currentPrice, change24h, ema9, ema21, ema50, ema200, atr, atrPercent } = data;
+
+                    return `
+                        <tr class="${flashClass(coin.id, currentPrice)}">
+                            <td>
+                                <div class="coin-cell">
+                                    <img class="coin-icon" src="${coin.image}" alt="${coin.name}">
+                                    <div class="coin-info">
+                                        <span class="coin-name">${coin.name}</span>
+                                        <span class="coin-symbol">${coin.symbol}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="price-cell">$${this.formatPrice(currentPrice)}</td>
+                            <td class="change-cell ${change24h >= 0 ? 'positive' : 'negative'}">
+                                ${change24h >= 0 ? '+' : ''}${change24h?.toFixed(2)}%
+                            </td>
+                            ${this.visibleColumns.ema9 ? `
+                                <td>${this.renderEMABadge(currentPrice, ema9, 9)}</td>
+                            ` : ''}
+                            ${this.visibleColumns.ema21 ? `
+                                <td>${this.renderEMABadge(currentPrice, ema21, 21)}</td>
+                            ` : ''}
+                            ${this.visibleColumns.ema50 ? `
+                                <td>${this.renderEMABadge(currentPrice, ema50, 50)}</td>
+                            ` : ''}
+                            ${this.visibleColumns.ema200 ? `
+                                <td>${this.renderEMABadge(currentPrice, ema200, 200)}</td>
+                            ` : ''}
+                            ${this.visibleColumns.atr ? `
+                                <td class="atr-cell">
+                                    ${atr ? `$${atr.toFixed(2)}<br><span class="atr-percent">${atrPercent?.toFixed(2)}%</span>` : 'N/A'}
+                                </td>
+                            ` : ''}
+                        </tr>
+                    `;
+                }).join('');
+
+                document.getElementById('tableBody').innerHTML = rows || `
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">No data available</div>
+                        </td>
+                    </tr>
+                `;
+
+                this.renderMobileCards(sortedData, flashClass);
+            }
+
+            renderEMABadge(price, ema, period) {
+                if (ema === null) return '<span style="color: var(--text-secondary)">N/A</span>';
+
+                const above = price >= ema;
+                return `
+                    <div class="ema-badge ${above ? 'above' : 'below'}">
+                        ${period}
+                        <span class="tooltip">EMA ${period}: $${ema.toFixed(2)}<br>${above ? 'Above' : 'Below'}</span>
+                    </div>
+                `;
+            }
+
+            renderMobileCards(sortedData, flashClass) {
+                const cards = sortedData.map(data => {
+                    const { coin, currentPrice, change24h, ema9, ema21, ema50, ema200, atr, atrPercent } = data;
+
+                    return `
+                        <div class="coin-card ${flashClass(coin.id, currentPrice)}">
+                            <div class="coin-card-header">
+                                <div class="coin-cell">
+                                    <img class="coin-icon" src="${coin.image}" alt="${coin.name}">
+                                    <div class="coin-info">
+                                        <span class="coin-name">${coin.name}</span>
+                                        <span class="coin-symbol">${coin.symbol}</span>
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div class="coin-card-price">$${this.formatPrice(currentPrice)}</div>
+                                    <div class="coin-card-change ${change24h >= 0 ? 'positive' : 'negative'}">
+                                        ${change24h >= 0 ? '+' : ''}${change24h?.toFixed(2)}%
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="coin-card-indicators">
+                                <div class="indicator-row">
+                                    <span class="indicator-label">EMA 9</span>
+                                    <span class="indicator-value">${this.renderMobileEMABadge(currentPrice, ema9)}</span>
+                                </div>
+                                <div class="indicator-row">
+                                    <span class="indicator-label">EMA 21</span>
+                                    <span class="indicator-value">${this.renderMobileEMABadge(currentPrice, ema21)}</span>
+                                </div>
+                                <div class="indicator-row">
+                                    <span class="indicator-label">EMA 50</span>
+                                    <span class="indicator-value">${this.renderMobileEMABadge(currentPrice, ema50)}</span>
+                                </div>
+                                <div class="indicator-row">
+                                    <span class="indicator-label">EMA 200</span>
+                                    <span class="indicator-value">${this.renderMobileEMABadge(currentPrice, ema200)}</span>
+                                </div>
+                                <div class="indicator-row">
+                                    <span class="indicator-label">ATR (14)</span>
+                                    <span class="indicator-value">${atr ? `$${atr.toFixed(2)} (${atrPercent?.toFixed(2)}%)` : 'N/A'}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                document.getElementById('mobileCards').innerHTML = cards;
+            }
+
+            renderMobileEMABadge(price, ema) {
+                if (ema === null) return '<span style="color: var(--text-secondary)">N/A</span>';
+                const above = price >= ema;
+                return `<span style="color: ${above ? 'var(--accent-green)' : 'var(--accent-red)'}">
+                    ${above ? '↑' : '↓'} $${ema.toFixed(2)}
+                </span>`;
+            }
+
+            formatPrice(price) {
+                if (price >= 1000) return price.toLocaleString('en-US', { maximumFractionDigits: 2 });
+                if (price >= 1) return price.toFixed(2);
+                if (price >= 0.01) return price.toFixed(4);
+                return price.toFixed(6);
+            }
+
+            updateStats() {
+                const bullish = Array.from(this.coinData.values()).filter(d =>
+                    d.ema200 && d.currentPrice > d.ema200
+                ).length;
+                const bearish = Array.from(this.coinData.values()).filter(d =>
+                    d.ema200 && d.currentPrice < d.ema200
+                ).length;
+
+                document.getElementById('coinsLoaded').textContent = this.coinData.size;
+                document.getElementById('bullishCount').textContent = bullish;
+                document.getElementById('bearishCount').textContent = bearish;
+            }
+
+            async refreshData() {
+                this.coinData.clear();
+                this.previousPrices.clear();
+                await this.loadAllData();
+            }
+
+            delay(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+        }
+
+        // Initialize the screener
+        const screener = new CryptoScreener();
+    </script>
+</body>
+</html>
